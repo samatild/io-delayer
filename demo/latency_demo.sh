@@ -1,5 +1,7 @@
 #!/bin/bash
 
+IO_DELAYER_CLI="/usr/local/bin/io-delayer-cli"
+
 echo '=== IO LATENCY DEMONSTRATION ==='
 echo 'This script demonstrates the impact of io-delayer on disk I/O latency'
 echo
@@ -8,7 +10,7 @@ echo
 measure_latency() {
     local delay=$1
     echo "Setting delay to ${delay} microseconds..."
-    sudo ./io-delayer-cli set $delay 2>/dev/null || echo "Warning: Could not set delay (module loaded?)"
+    sudo "$IO_DELAYER_CLI" set "$delay" 2>/dev/null || echo "Warning: Could not set delay (module loaded?)"
 
     echo -n "Latency test: "
     local start=$(date +%s%N)
