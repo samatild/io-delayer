@@ -22,28 +22,39 @@ MODULE_PARM_DESC(io_delay_us, "IO delay in microseconds (default: 0)");
 // Sysfs interface
 static struct kobject *io_delayer_kobj;
 
+// Apply delay using mdelay for ms part and udelay for remaining us
+static void apply_io_delay(void)
+{
+    unsigned long total_us = io_delay_us;
+
+    if (total_us == 0)
+        return;
+
+    if (total_us >= 1000) {
+        mdelay(total_us / 1000);
+        total_us = total_us % 1000;
+    }
+
+    if (total_us > 0)
+        udelay(total_us);
+}
+
 // Kprobe pre-handlers
 static int pre_handler_vfs_read(struct kprobe *p, struct pt_regs *regs)
 {
-    if (io_delay_us > 0) {
-        udelay(io_delay_us);
-    }
+    apply_io_delay();
     return 0;
 }
 
 static int pre_handler_vfs_write(struct kprobe *p, struct pt_regs *regs)
 {
-    if (io_delay_us > 0) {
-        udelay(io_delay_us);
-    }
+    apply_io_delay();
     return 0;
 }
 
 static int pre_handler_do_sys_open(struct kprobe *p, struct pt_regs *regs)
 {
-    if (io_delay_us > 0) {
-        udelay(io_delay_us);
-    }
+    apply_io_delay();
     return 0;
 }
 
